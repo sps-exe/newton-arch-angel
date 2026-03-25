@@ -50,10 +50,11 @@ export const statusCommand = new Command("status")
         console.log(chalk.bold.cyan("\n💡 Arch-Angel Strategy:\n"));
         console.log(chalk.cyan(advice));
       } catch (err: any) {
-        if (err.statusCode === 401) {
-            console.log(chalk.yellow("\n(Skipping LLM strategy advice - Anthropic API key not configured)"));
+        if (err.status === 401 || err.statusCode === 401 || (err.message && err.message.includes("401"))) {
+            console.log(chalk.yellow("\n(Skipping LLM strategy advice - Anthropic API key is invalid or not configured)"));
         } else {
             logger.error("Failed to generate strategy advice", { error: err.message });
+            console.log(chalk.red("\nFailed to generate AI advice. Check logs for details."));
         }
       }
       

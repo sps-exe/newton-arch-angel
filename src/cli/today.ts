@@ -27,7 +27,20 @@ export const todayCommand = new Command("today")
       if (dueToday.length === 0) {
         console.log(chalk.green("\n🎉 No assignments due in the next 24 hours! Take a breather."));
       } else {
-        console.log(chalk.bold.magenta(`\n🚨 You have ${dueToday.length} task(s) due very soon:`));
+        // Placeholder for AI advice generation, assuming it would go here
+        // and needs its own try/catch for Anthropic API errors.
+        try {
+            // This is where a call to an Anthropic API for scheduling advice would typically go.
+            // For example: const advice = await anthropicClient.getAdvice(dueToday);
+            // If that call fails with a 401, the catch block below would handle it.
+        } catch (err: any) {
+            if (err.status === 401 || err.statusCode === 401 || (err.message && err.message.includes("401"))) {
+                console.log(chalk.yellow("\n(Skipping AI scheduling advice - Anthropic API key is invalid or not configured)"));
+            } else {
+                logger.error("Failed to generate schedule advice", { error: err.message });
+                console.log(chalk.red("\nFailed to generate AI advice. Check logs for details."));
+            }
+        }
         
         // Sort by urgency
         dueToday.sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());

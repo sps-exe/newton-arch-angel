@@ -1,92 +1,183 @@
 # 👼 Newton Arch-Angel
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20.0.0-green.svg)](https://nodejs.org/)
-[![Anthropic](https://img.shields.io/badge/Powered_by-Anthropic_Claude-purple.svg)](https://anthropic.com/)
-[![MCP](https://img.shields.io/badge/Protocol-MCP-orange.svg)](https://modelcontextprotocol.io/)
+> **Strategic study autopilot powered by the Model Context Protocol (MCP) + Claude AI**
 
-**Newton Arch-Angel** is a tactical, automated student-assistant AI. Powered by Anthropic's Claude and the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/), it acts as your "Arch-Angel", automatically processing your current GPA, exam buffer safety margins, and pending assignments to algorithmically optimize your workload for maximum ROI.
-
-## 🌟 Capabilities
-
-- **XP Maximizer Engine:** Prioritizes pending backlog assignments via a custom algorithm weighing `(weightage / difficulty_estimate) * urgency`.
-- **Strategic Safety Net:** Recognizes if your current GPA is above your target exam buffer margin and actively filters out low-impact tasks to preserve your burnout limits.
-- **Contextual Tutors via MCP:** Reads strict course structures, dynamically fetches lecture material for specific assignments, and asks Claude to formulate an "Explain Like I'm 5" (ELI5) non-spoilery hint to defensively unblock you.
-- **Robust Local Caching:** Automatically caches heavily requested MCP datasets preventing Newton portal network exhaustion.
+Newton Arch-Angel is a CLI tool for students that connects to your Newton OS platform via MCP, analyses your academic backlog, calculates a "safety net" GPA buffer, and uses Claude to generate a personalised daily study strategy.
 
 ---
 
-## 🚀 Quick Start (Local Executable)
+## ✨ Features
 
-Since Arch-Angel operates as an AI-powered CLI attached to your environment, installation is simple.
-
-### Prerequisites
-* **Node.js**: v20 or higher.
-* **Anthropic API Key**: A valid key with Claude 3.5 Sonnet limits.
-
-### Installation
-
-1. Clone this repository:
-   ```bash
-   git clone <repository_url>
-   cd newton-arch-angel
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Setup environment variables:
-   Copy `.env.example` to `.env` and fill it out:
-   ```bash
-   cp .env.example .env
-   ```
-4. Build the binary and link it to your system globally:
-   ```bash
-   npm run build
-   npm link
-   ```
-5. Authenticate via the CLI:
-   ```bash
-   newton-arch-angel auth
-   ```
+| Feature | Description |
+|---|---|
+| 📊 **GPA Buffer Engine** | Computes current vs. target GPA and flags tasks as critical when below the safety threshold |
+| 🏆 **XP Maximiser** | Prioritises tasks by an ROI score (weightage / difficulty) to maximise grade gains per hour |
+| 🤖 **AI Strategy Advice** | Claude generates a natural-language study plan based on your backlog and scorecard |
+| 🔌 **MCP Integration** | Fetches live data (assignments, lectures, scorecard) via `@modelcontextprotocol/sdk` |
+| 🔐 **Secure Vault** | Stores Newton and Anthropic credentials using OS-level encrypted key storage (`conf`) |
+| ⚡ **Circuit Breaker** | Auto-disables failing services after 5 errors to prevent cascading failures |
+| 📅 **Today View** | Lists only tasks due within the next 24 hours, colour-coded by how many hours remain |
+| 💡 **Contextual Hints** | Provides targeted study hints for a specific assignment with AI guidance |
 
 ---
 
-## 🛠 Features & Commands
+## 🚀 Installation
 
-Once linked, you can summon your Arch-Angel from anywhere in your terminal using the `newton-arch-angel` (or `newton`) command.
+### From Source (Development)
 
-### 1. `newton status`
-**"What is the ultimate priority right now?"**
-Fetches your current strategic GPA buffer from the MCP client. If secure, it prioritizes your Top 3 ROI tasks using the XP Maximizer. If your buffer is breached, it marks all tasks critical and runs an LLM-strategy analysis.
+```bash
+git clone https://github.com/sps-exe/newton-arch-angel.git
+cd newton-arch-angel
+npm install
+npm run build
+npm link          # makes `newton` available globally
+```
 
-### 2. `newton today`
-**"What is due immediately?"**
-Filters your assignment backlog and exclusively lists out tasks due within the next 24 hours. Offline-friendly and lightning fast (no LLM required).
+### Requirements
 
-### 3. `newton hint <assignmentId>` 
-*(Alias: `newton solve <assignmentId>`)*
-**"I am blocked on assignment 12. Arch-Angel, assist."**
-Extracts the assignment context, pulls the relevant syllabus lecture from the MCP, and streams a custom "ELI5" conceptual hint directly focused on unstucking you without revealing the direct answers.
+- **Node.js** ≥ 18
+- An **Anthropic API key** (for AI advice): https://console.anthropic.com/
+- A **Newton OS token** (for live data)
 
 ---
 
-## 🏭 System Architecture
+## 🛠️ Usage
 
-A glimpse into the internal engines of Arch-Angel:
+### 1. Authenticate
 
-```mermaid
-graph TD;
-    A[Terminal CLI] -->|Arguments| B{CLI Controller};
-    B -->|getScorecard| C[McpClient];
-    B -->|getBacklog| C;
-    C -->|JSON| D((Newton MCP Mock Server));
-    C -->|Raw Assignments| E[TaskPrioritizationEngine];
-    E -->|Top 3 ROI Tasks| F[StrategyAdviceEngine];
-    F -->|Prompt Context| G((Anthropic API));
-    G -->|Strategy String| A;
+```bash
+newton auth
+```
+
+Prompts you for your Newton token and Anthropic API key, then stores them securely via the vault.
+
+### 2. Check Your Status
+
+```bash
+newton status
+```
+
+Shows your current GPA vs. target buffer, lists your top 3 highest-ROI pending tasks, and generates an AI-powered strategy.
+
+```
+========================================
+ 👼 Newton Arch-Angel // Status Report
+========================================
+
+📈 Current GPA: 72%
+🎯 Target Exam Buffer: 85%
+⚠ You are below your safety net buffer. All pending tasks are critical!
+
+🏆 Top ROI Tasks (XP Maximiser Engine):
+
+1. [1] Build a Next.js App
+   Due: 3/27/2026 | Weightage: 20% | Est. Difficulty: 8/10
+
+💡 Arch-Angel Strategy:
+Focus on "Build a Next.js App" first — highest grade impact per hour...
+```
+
+### 3. Today's Focus
+
+```bash
+newton today
+```
+
+Lists only assignments due within the next 24 hours, colour-coded by urgency.
+
+### 4. Get a Smart Hint
+
+```bash
+newton hint --task 1
+```
+
+Fetches lectures related to that assignment and asks Claude to generate targeted study hints.
+
+---
+
+## 🏗️ Architecture
+
+```
+src/
+├── index.ts                     — CLI entrypoint (Commander.js)
+├── cli/
+│   ├── auth.ts                  — newton auth
+│   ├── status.ts                — newton status
+│   ├── today.ts                 — newton today
+│   └── hint.ts                  — newton hint
+├── core/
+│   ├── TaskPrioritizationEngine.ts  — XP Maximiser + Safety Net logic
+│   ├── circuitBreaker.ts            — Fault-tolerance circuit breaker
+│   └── errors.ts                    — Typed AppError class
+├── mcp/
+│   ├── client.ts                — NewtonMcpClient (StdioClientTransport)
+│   └── mock-server.ts           — Local MCP server for development
+├── llm/
+│   ├── StrategyAdviceEngine.ts  — Claude strategy generation
+│   └── ContextualHintEngine.ts  — Claude hint generation
+├── security/
+│   └── vault.ts                 — Credential vault (conf)
+├── observability/
+│   └── logger.ts                — Winston structured logger
+└── types/
+    └── schemas.ts               — Zod validation schemas
+```
+
+### Data Flow
+
+```
+CLI Command
+    └──▶ NewtonMcpClient
+             └──▶ MCP Mock Server (StdioTransport)
+                      └──▶ Returns JSON: backlog / scorecard / lectures
+    └──▶ TaskPrioritizationEngine.prioritize()
+    └──▶ StrategyAdviceEngine / ContextualHintEngine (Anthropic Claude)
+    └──▶ Console output (chalk)
 ```
 
 ---
 
-*Built for ambitious Newton School students who value leverage and time.*
+## 🧪 Tests
+
+```bash
+npm test
+```
+
+**47 tests across 3 suites — all passing:**
+
+| Suite | Tests |
+|---|---|
+| `schemas.test.ts` | 20 — Zod validation for all data types |
+| `TaskPrioritizationEngine.test.ts` | 16 — Safety net, XP sort, edge cases |
+| `CircuitBreaker.test.ts` | 11 — State transitions, fast-fail, recovery |
+
+---
+
+## ⚙️ Configuration
+
+All secrets are stored securely via the vault (`newton auth`). You can also set them as environment variables:
+
+```env
+NEWTON_TOKEN=your_newton_portal_token
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+---
+
+## 📁 Project Conventions
+
+- **Language**: TypeScript (strict mode)
+- **Package Manager**: npm
+- **Testing**: Jest + ts-jest
+- **Linting**: ESLint + Prettier
+- **Logging**: Winston (structured JSON)
+
+---
+
+## 📄 License
+
+ISC — see [LICENSE](LICENSE)
+
+---
+
+*Built with 🧠 by the Newton Arch-Angel project — your AI-powered study co-pilot.*

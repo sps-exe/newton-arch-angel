@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "buildCommand": "echo 'Skipping build'",
+  "installCommand": "echo 'Skipping install'",
+  "outputDirectory": "public"
+}

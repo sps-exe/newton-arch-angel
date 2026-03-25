@@ -1,5 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import path from "path";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import NodeCache from "node-cache";
 import { vault } from "../security/vault";
@@ -31,8 +32,8 @@ export class NewtonMcpClient {
     }
 
     this.transport = new StdioClientTransport({
-      command: "npx",
-      args: ["tsx", "./src/mcp/mock-server.ts"],
+      command: "node",
+      args: [path.join(__dirname, "mock-server.js")],
       env: {
         ...process.env,
         NEWTON_TOKEN: token || '',

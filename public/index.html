@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newton Arch-Angel | The Ultimate Student CLI</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --text-color: #c9d1d9;
+            --accent-color: #58a6ff;
+            --border-color: #30363d;
+            --card-bg: #161b22;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            margin-top: 5rem;
+            text-align: center;
+        }
+        h1 {
+            color: #fff;
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            color: #8b949e;
+            font-size: 1.25rem;
+            margin-top: 0;
+        }
+        .container {
+            max-width: 800px;
+            width: 90%;
+            margin: 2rem 0;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .code-block {
+            background-color: #010409;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+            overflow-x: auto;
+            color: #e6edf3;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #238636;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #2ea043;
+        }
+        .highlight {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        footer {
+            margin-top: auto;
+            padding: 2rem 0;
+            color: #8b949e;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>👼 Newton <span class="highlight">Arch-Angel</span></h1>
+        <p class="subtitle">The autonomous, MCP-powered CLI for maximizing student ROI.</p>
+        <a href="https://github.com/sps-exe/newton-arch-angel" target="_blank" class="btn">View on GitHub</a>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>🚀 Quick Start</h2>
+            <p>Run the Arch-Angel agent directly from your terminal to algorithmically rank your assignments and get dynamic LLM hints.</p>
+            
+            <h3>1. Clone & Install</h3>
+            <div class="code-block">
+<pre><code>git clone https://github.com/sps-exe/newton-arch-angel.git
+cd newton-arch-angel
+npm install
+npm run build
+npm link</code></pre>
+            </div>
+
+            <h3>2. Authenticate</h3>
+            <div class="code-block">
+<pre><code>newton auth</code></pre>
+            </div>
+            <p><em>(Securely stores your Anthropic key and Newton session tokens.)</em></p>
+
+            <h3>3. Dominate Your Backlog</h3>
+            <div class="code-block">
+<pre><code>newton status
+newton today
+newton hint <assignment-id></code></pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🧠 How It Works</h2>
+            <p>The CLI leverages the <strong>Model Context Protocol (MCP)</strong> to securely extract live data from the Newton portal. It calculates task ROI based on weightage, difficulty, and deadlines.</p>
+            <ul>
+                <li><strong>Status:</strong> Filters out non-critical work if your GPA is safely above target.</li>
+                <li><strong>Today:</strong> Isolates the exact tasks you need to clear within 24 hours.</li>
+                <li><strong>Hints:</strong> Contextualizes your stuck assignments with the actual lecture notes, serving up an "Explain Like I'm 5" breakdown without revealing the final answer.</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <p>Built with 🩵 by sps-exe. Powered by the Model Context Protocol.</p>
+    </footer>
+</body>
+</html>
