@@ -1,0 +1,19 @@
+[
+  "get_arena_filters",
+  "get_arena_stats",
+  "get_assessments",
+  "get_assignments",
+  "get_calendar",
+  "get_course_overview",
+  "get_leaderboard",
+  "get_lecture_details",
+  "get_me",
+  "get_qotd_history",
+  "get_question_of_the_day",
+  "get_recent_lectures",
+  "get_subject_progress",
+  "get_upcoming_schedule",
+  "list_courses",
+  "logout",
+  "search_practice_questions"
+]

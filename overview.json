@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"course_hash\": \"8knk0ynm1ain\",\n  \"course_title\": \"S2'25 CS+AI RU\",\n  \"performance\": {\n    \"completed_assessments\": 8,\n    \"completed_assignment_questions\": 411,\n    \"completed_contest_questions\": 41,\n    \"lectures_attended\": 88,\n    \"total_assessments\": 26,\n    \"total_assignment_questions\": 460,\n    \"total_contest_questions\": 43,\n    \"total_lectures\": 113\n  },\n  \"url\": \"https://my.newtonschool.co/course/8knk0ynm1ain/details\",\n  \"xp\": {\n    \"is_enabled\": true,\n    \"monthly_rank\": 0,\n    \"overall_rank\": 0,\n    \"student_count\": 119,\n    \"total_earned\": 16398\n  }\n}"
+    }
+  ],
+  "isError": false
+}

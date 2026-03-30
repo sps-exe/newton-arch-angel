@@ -1,13 +1,9 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import path from "path";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import NodeCache from "node-cache";
-import { vault } from "../security/vault";
 import logger from "../observability/logger";
 import { AppError } from "../core/errors";
-import { z } from "zod";
-import { BacklogResponseSchema, ScorecardSchema, LectureSchema } from "../types/schemas";
 
 export class NewtonMcpClient {
   private client: Client;
@@ -16,28 +12,18 @@ export class NewtonMcpClient {
 
   constructor() {
     this.client = new Client(
-      {
-        name: "newton-autopilot",
-        version: "1.0.0",
-      },
-      {
-        capabilities: {},
-      }
+      { name: "newton-arch-angel", version: "1.0.0" },
+      { capabilities: {} }
     );
 
-    const token = vault.getMcpToken() || process.env.NEWTON_TOKEN;
-    if (!token) {
-        // Warning log only, we throw down the line if strict checking is needed
-      logger.warn("No MCP token found. Will attempt to run if local server ignores auth.");
-    }
-
+    // Uses the official Newton MCP package.
+    // Auth is handled separately by: npx @newtonschool/newton-mcp@latest login
     this.transport = new StdioClientTransport({
-      command: "node",
-      args: [path.join(__dirname, "mock-server.js")],
-      env: {
-        ...process.env,
-        NEWTON_TOKEN: token || '',
-      },
+      command: "npx",
+      args: ["-y", "@newtonschool/newton-mcp@latest"],
+      env: Object.fromEntries(
+        Object.entries(process.env).filter(([ , v]) => v !== undefined)
+      ) as Record<string, string>,
     });
   }
 
@@ -48,53 +34,85 @@ export class NewtonMcpClient {
       logger.info("Successfully connected to Newton MCP.");
     } catch (error: any) {
       logger.error("Failed to connect to Newton MCP", { error: error.message });
-      throw new AppError("Failed to connect to MCP server.", 502);
+      throw new AppError(
+        "Failed to connect to Newton MCP. Have you run `newton auth` to log in?",
+        502
+      );
     }
   }
 
-  public async getBacklogAssignments() {
-    logger.info("Fetching backlog assignments from MCP...");
-    const response = await this.client.request(
-      {
-        method: "tools/call",
-        params: {
-          name: "get_backlog_assignments",
-          arguments: {},
-        },
-      },
-      CallToolResultSchema
-    );
-
-    const firstContent = response.content[0];
-    if (firstContent && firstContent.type === "text") {
-      const data = JSON.parse(firstContent.text);
-      return BacklogResponseSchema.parse(data);
+  /**
+   * Returns all pending assignments with due dates.
+   * Tries Newton's real tool names with fallback.
+   */
+  public async getBacklogAssignments(): Promise<any[]> {
+    logger.info("Fetching assignments from Newton MCP...");
+    for (const name of ["get_assignments", "list_assignments"]) {
+      try {
+        const response = await this.client.request(
+          {
+            method: "tools/call",
+            params: { name, arguments: { status: "pending" } },
+          },
+          CallToolResultSchema
+        );
+        const data = this._parseContent(response, { assignments: [] });
+        const rawAssignments: any[] = Array.isArray(data) ? data : (data.assignments || []);
+        
+        return rawAssignments.map((a: any) => ({
+          ...a,
+          id: a.hash || a.id,
+          title: a.title || "Unknown Assignment",
+          dueDate: a.end_timestamp ? new Date(a.end_timestamp).toISOString() : new Date().toISOString(),
+          status: "pending", 
+          weightage: a.total_questions ? a.total_questions * 2 : 10,
+          difficultyEstimate: Math.max(1, Math.min(10, Math.floor((a.total_questions || 5) / 2)))
+        }));
+      } catch {
+        continue;
+      }
     }
+    logger.warn("Could not fetch assignments from any known tool name.");
     return [];
   }
 
-  public async getScorecard() {
-    logger.info("Fetching student scorecard from MCP...");
+  /**
+   * Returns the student's progress/scorecard.
+   * Maps Newton's real MCP tool: get_course_overview
+   */
+  public async getScorecard(): Promise<any> {
+    logger.info("Fetching student progress from Newton MCP...");
     const response = await this.client.request(
       {
         method: "tools/call",
-        params: {
-          name: "get_student_scorecard",
-          arguments: {},
-        },
+        params: { name: "get_course_overview", arguments: {} },
       },
       CallToolResultSchema
     );
-
-    const firstContent = response.content[0];
-    if (firstContent && firstContent.type === "text") {
-        const data = JSON.parse(firstContent.text);
-        return ScorecardSchema.parse(data);
+    const data = this._parseContent(response, null);
+    if (!data) throw new AppError("Failed to fetch progress scorecard.", 500);
+    
+    // We compute a simulated GPA from performance if available
+    let currentGPA = 80;
+    const p = data.performance;
+    if (p && p.total_assignment_questions > 0 && p.total_lectures > 0) {
+      const assignmentScore = (p.completed_assignment_questions / p.total_assignment_questions) * 100;
+      const lectureScore = (p.lectures_attended / p.total_lectures) * 100;
+      currentGPA = Math.round((assignmentScore * 0.7) + (lectureScore * 0.3));
     }
-    throw new AppError("Failed to fetch scorecard.", 500);
+    
+    return {
+      currentGPA,
+      targetExamBufferGPA: 85,
+      rawOverview: data
+    };
   }
 
-  public async getLectures() {
+  /**
+   * Returns recent/upcoming lectures.
+   * Tries get_schedule and list_lectures with fallback.
+   */
+  public async getLectures(): Promise<any[]> {
     const cacheKey = "lectures_all";
     const cached = this.cache.get(cacheKey);
     if (cached) {
@@ -102,35 +120,62 @@ export class NewtonMcpClient {
       return cached as any[];
     }
 
-    logger.info("Fetching lectures from MCP...");
-    const response = await this.client.request(
-      {
-        method: "tools/call",
-        params: {
-          name: "get_lectures",
-          arguments: {},
-        },
-      },
-      CallToolResultSchema
-    );
-
-    const firstContent = response.content[0];
-    if (firstContent && firstContent.type === "text") {
-        const data = JSON.parse(firstContent.text);
-        this.cache.set(cacheKey, data);
-        return z.array(LectureSchema).parse(data);
+    logger.info("Fetching schedule from Newton MCP...");
+    for (const name of ["get_upcoming_schedule", "get_recent_lectures"]) {
+      try {
+        const response = await this.client.request(
+          { method: "tools/call", params: { name, arguments: {} } },
+          CallToolResultSchema
+        );
+        const data = this._parseContent(response, []);
+        let lectures = Array.isArray(data) ? data : (data.upcoming_lectures || data.recent_lectures || []);
+        if (lectures && lectures.length > 0) {
+          this.cache.set(cacheKey, lectures);
+          return lectures;
+        }
+      } catch {
+        continue;
+      }
     }
+    logger.warn("Could not fetch lectures from any known tool name.");
     return [];
+  }
+
+  /**
+   * Discovers all tools exposed by Newton MCP — useful for debugging.
+   */
+  public async listTools(): Promise<string[]> {
+    try {
+      const response = await this.client.request(
+        { method: "tools/list", params: {} },
+        {} as any
+      );
+      const tools = (response as any).tools ?? [];
+      return tools.map((t: any) => t.name);
+    } catch (err: any) {
+      logger.warn("Could not list tools", { error: err.message });
+      return [];
+    }
   }
 
   public async disconnect() {
     try {
-      if (this.transport) {
-        await this.transport.close();
-      }
-      logger.info("Successfully disconnected from Newton MCP.");
+      if (this.transport) await this.transport.close();
+      logger.info("Disconnected from Newton MCP.");
     } catch (error: any) {
       logger.error("Error disconnecting from MCP", { error: error.message });
     }
+  }
+
+  private _parseContent(response: any, fallback: any): any {
+    const first = response?.content?.[0];
+    if (first?.type === "text") {
+      try {
+        return JSON.parse(first.text);
+      } catch {
+        return first.text;
+      }
+    }
+    return fallback;
   }
 }
