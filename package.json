@@ -1,44 +1,39 @@
 {
   "name": "newton-arch-angel",
   "version": "1.0.0",
-  "description": "Strategic study planner interface powered by MCP",
-  "main": "dist/index.js",
+  "description": "Ranks your pending Newton School assignments so you know what to start first",
+  "type": "module",
   "bin": {
-    "newton": "./dist/index.js",
-    "newton-arch-angel": "./dist/index.js"
+    "newton": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.13"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && tsc -p tsconfig.page.json && node -e \"fs.cpSync('public', 'dist/page', { recursive: true })\"",
     "prestart": "npm run build",
     "start": "node dist/index.js",
-    "dev": "ts-node src/index.ts",
-    "test": "jest"
+    "pretest": "npm run build",
+    "test": "node --import tsx --test \"tests/*.test.ts\"",
+    "lint": "eslint . && prettier --check src tests public"
   },
-  "keywords": [],
-  "author": "",
+  "author": "Shaurya Pratap Singh",
   "license": "ISC",
-  "type": "commonjs",
-  "devDependencies": {
-    "@types/jest": "^30.0.0",
-    "@types/node": "^25.5.0",
-    "eslint": "^10.1.0",
-    "jest": "^30.3.0",
-    "prettier": "^3.8.1",
-    "ts-jest": "^29.4.6",
-    "ts-node": "^10.9.2",
-    "tsx": "^4.21.0",
-    "typescript": "^6.0.2"
-  },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.80.0",
-    "@modelcontextprotocol/sdk": "^1.27.1",
-    "chalk": "^4.1.2",
-    "cli-table3": "^0.6.5",
-    "commander": "^14.0.3",
-    "conf": "^10.2.0",
-    "dotenv": "^17.3.1",
-    "node-cache": "^5.1.2",
-    "winston": "^3.19.0",
-    "zod": "^4.3.6"
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "commander": "^15.1.0",
+    "conf": "^16.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0"
   }
 }

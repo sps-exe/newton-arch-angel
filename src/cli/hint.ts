@@ -1,53 +1,46 @@
-import { Command } from "commander";
-import chalk from "chalk";
-import { NewtonMcpClient } from "../mcp/client";
-import { ContextualHintEngine } from "../llm/ContextualHintEngine";
-import logger from "../observability/logger";
+import { styleText } from 'node:util';
+import { Command } from 'commander';
+import { askClaude, NO_KEY } from '../ai.js';
+import { formatDate } from '../core/ranking.js';
+import { getApiKey } from '../settings.js';
+import { DEMO_FLAG, findAssignment, withNewton } from './run.js';
 
-export const hintCommand = new Command("hint")
-  .description("Get a contextual 'Explain Like I'm 5' hint for a specific assignment")
-  .argument("<assignmentId>", "The ID of the assignment to get hints for")
-  .alias("solve")
-  .action(async (assignmentId: string) => {
-    console.log(chalk.bold.magenta(`👼 Arch-Angel is analyzing assignment: ${assignmentId}...`));
+const MAX_NOTES = 20_000;
 
-    try {
-      const mcp = new NewtonMcpClient();
-      await mcp.connect();
+export const hintCommand = new Command('hint')
+  .description('show one assignment, its related lectures and an AI hint')
+  .argument('<id>', 'the id shown by newton status')
+  .option(...DEMO_FLAG)
+  .action(async (id: string, { demo }) => {
+    await withNewton(demo, async (newton) => {
+      const assignment = await findAssignment(newton, demo, id);
+      const lectures = (await newton.lectures())
+        .filter(({ subject }) => subject !== '' && subject === assignment.subject)
+        .slice(0, 3);
 
-      const backlog = await mcp.getBacklogAssignments();
-      const assignment = backlog.find(a => a.id === assignmentId);
-
-      if (!assignment) {
-          console.log(chalk.red(`Assignment with ID ${assignmentId} not found in pending backlog.`));
-          return;
+      console.log(styleText('bold', assignment.title));
+      if (assignment.subject) console.log(`Subject: ${assignment.subject}`);
+      if (assignment.due) console.log(`Due: ${formatDate(assignment.due)}`);
+      if (assignment.questions) console.log(`Questions: ${assignment.questions}`);
+      if (assignment.url) console.log(`Open it: ${assignment.url}`);
+      if (lectures.length > 0) {
+        console.log('\nRecent lectures in this subject:');
+        lectures.forEach(({ title }) => console.log(`- ${title}`));
       }
 
-      const lectures = await mcp.getLectures();
-      
-      const relatedLectures = lectures.filter(l => 
-        l.associatedAssignmentIds && l.associatedAssignmentIds.includes(assignmentId)
+      if (!getApiKey()) {
+        console.log(styleText('dim', `\n${NO_KEY}`));
+        return;
+      }
+      console.log(styleText('dim', '\nAsking Claude for a hint...'));
+      const notes = await Promise.all(lectures.map((lecture) => newton.lectureNotes(lecture)));
+      const hint = await askClaude(
+        'Give a short hint, at most 3 short paragraphs, that helps the student get started on this assignment. Explain the idea simply and do not give the answer. If the lecture notes do not cover it, use general knowledge.',
+        {
+          assignment: { title: assignment.title, subject: assignment.subject },
+          lecture_notes: notes.join('\n').slice(0, MAX_NOTES),
+        }
       );
-
-      if (relatedLectures.length === 0) {
-        console.log(chalk.yellow("No specific lecture material found. Arch-Angel will rely on general knowledge."));
-      } else {
-        console.log(chalk.green(`Found ${relatedLectures.length} relevant lecture(s). Formulating hint...`));
-      }
-
-      const engine = new ContextualHintEngine();
-      const hint = await engine.getHint(assignment, relatedLectures);
-
-      console.log(chalk.bold.cyan("\n💡 Contextual Hint:\n"));
-      console.log(chalk.white(hint));
-      console.log("\n");
-      await mcp.disconnect();
-      process.exit(0);
-
-    } catch (error: any) {
-        logger.error("Error executing hint command", { error: error.message });
-        console.log(chalk.red("\nFailed to retrieve hint. Check your configuration and API keys."));
-        process.exit(1);
-    }
+      console.log(`\n${hint}`);
+    });
   });
-

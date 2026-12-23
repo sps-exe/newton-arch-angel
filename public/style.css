@@ -1,0 +1,333 @@
+:root {
+  --ground: #dfead2;
+  --paper: #fff;
+  --ink: #1f2a1c;
+  --quiet: #4c5b47;
+  --leaf: #2d6636;
+  --apple: #c4301c;
+  --bark: #5b4030;
+  --line: #a9bd9c;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    1rem/1.5 'Trebuchet MS',
+    'Gill Sans',
+    'Segoe UI',
+    sans-serif;
+}
+
+.top,
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.name {
+  margin: 0;
+  font-weight: 700;
+}
+
+a {
+  color: var(--leaf);
+  text-underline-offset: 0.2em;
+}
+
+h1 {
+  margin: 1.5rem 0 0.75rem;
+  max-width: 18ch;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+p {
+  max-width: 62ch;
+}
+
+.intro {
+  margin: 0 0 2rem;
+}
+
+.columns {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.columns > * {
+  min-width: 0;
+}
+
+.answer {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+figure {
+  margin: 0 0 1.5rem;
+}
+
+figure svg {
+  display: block;
+  width: 100%;
+}
+
+figcaption,
+.left-out {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+
+.branch {
+  fill: none;
+  stroke: var(--bark);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.stem {
+  stroke: var(--bark);
+  stroke-width: 3;
+}
+
+.apple,
+.leaf {
+  fill: var(--leaf);
+}
+
+.first .apple {
+  fill: var(--apple);
+}
+
+.apple-number {
+  fill: #fff;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.ranked {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranked li {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 0 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.place {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--leaf);
+  color: #fff;
+  font-weight: 700;
+}
+
+.ranked li:first-child .place {
+  background: var(--apple);
+}
+
+.ranked strong {
+  font-size: 1.125rem;
+}
+
+.ranked div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ranked span:not(.place) {
+  display: block;
+  color: var(--quiet);
+}
+
+.left-out p {
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.goal,
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--paper);
+}
+
+.row {
+  min-width: 0;
+}
+
+.goal {
+  padding: 0;
+  background: none;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.9375rem;
+}
+
+.wide,
+.due {
+  grid-column: 1 / -1;
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid #6f8266;
+  border-radius: 0.375rem;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+
+input[type='checkbox'] {
+  width: 1.375rem;
+  min-height: 1.375rem;
+  accent-color: var(--leaf);
+}
+
+input:invalid {
+  border: 2px solid var(--apple);
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--leaf);
+  border-radius: 0.375rem;
+  background: var(--paper);
+  color: var(--leaf);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--ground);
+}
+
+.main {
+  background: var(--leaf);
+  color: #fff;
+}
+
+.main:hover {
+  background: #204c27;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.how {
+  margin-top: 3rem;
+}
+
+.formula {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.9375rem;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 60rem) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .columns > :first-child {
+    position: sticky;
+    top: 1rem;
+  }
+
+  .row {
+    grid-template-columns: 1fr 5rem 8.5rem;
+  }
+
+  .row .due {
+    grid-column: auto;
+  }
+
+  .row .done {
+    grid-column: 1;
+  }
+
+  .row button {
+    grid-column: 2 / -1;
+  }
+}

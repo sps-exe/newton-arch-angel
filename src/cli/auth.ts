@@ -1,57 +1,62 @@
+import { spawnSync } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { Writable } from 'node:stream';
+import { styleText } from 'node:util';
 import { Command } from 'commander';
-import chalk from 'chalk';
-import * as readline from 'readline';
-import { execSync } from 'child_process';
-import { vault } from '../security/vault';
-import logger from '../observability/logger';
+import { NEWTON_PACKAGE, newtonRunsHere, UNSUPPORTED_COMPUTER } from '../mcp/client.js';
+import { forgetApiKey, saveApiKey } from '../settings.js';
 
 export const authCommand = new Command('auth')
-  .description('Log in to Newton School and store your Anthropic API key')
-  .action(async () => {
-    const rl = readline.createInterface({
-      input: process.stdin,
-      output: process.stdout,
-    });
-
-    const question = (query: string): Promise<string> =>
-      new Promise((resolve) => rl.question(query, resolve));
-
-    console.log(chalk.bold.blue('\n--- Newton Arch-Angel: Authentication Setup ---\n'));
-
-    try {
-      // ── Step 1: Newton School login via browser OAuth ──────────────────────
-      console.log(chalk.bold('Step 1 of 2 — Newton School Login'));
-      console.log(chalk.gray('This will open a browser window. Enter the code shown to log in.'));
-      console.log(chalk.gray('(Powered by @newtonschool/newton-mcp)\n'));
-
-      try {
-        execSync('npx -y @newtonschool/newton-mcp@latest login', {
-          stdio: 'inherit', // shows browser prompt directly in terminal
-        });
-        console.log(chalk.green('\n✔ Newton School login successful.\n'));
-      } catch (err: any) {
-        console.log(chalk.yellow('⚠  Newton login may not have completed. You can retry with:'));
-        console.log(chalk.gray('   npx -y @newtonschool/newton-mcp@latest login\n'));
-      }
-
-      // ── Step 2: Anthropic API key ──────────────────────────────────────────
-      console.log(chalk.bold('Step 2 of 2 — Anthropic API Key'));
-      console.log(chalk.gray('Get your key at: https://console.anthropic.com/\n'));
-
-      const anthropicKey = await question('Enter your Anthropic API Key (sk-ant-...): ');
-      if (anthropicKey.trim()) {
-        vault.setAnthropicApiKey(anthropicKey.trim());
-        console.log(chalk.green('✔ Anthropic key securely stored.\n'));
-      } else {
-        console.log(chalk.yellow('⚠  Skipped. AI strategy advice will be unavailable.\n'));
-      }
-
-      console.log(chalk.bold.green('✅  Setup complete! Run `newton status` to see your study plan.'));
-
-    } catch (err: any) {
-      logger.error('Authentication process failed', { error: err.message });
-      console.error(chalk.red('Authentication failed. Please try again.'));
-    } finally {
-      rl.close();
+  .description('log in to Newton School and save your Anthropic API key')
+  .option('--forget-key', 'delete the saved Anthropic API key')
+  .action(async ({ forgetKey }) => {
+    if (forgetKey) {
+      forgetApiKey();
+      console.log(styleText('green', 'Your saved Anthropic API key is deleted.'));
+      return;
     }
+
+    console.log(styleText('bold', 'Step 1 of 2: Newton School'));
+    if (newtonRunsHere()) {
+      console.log('A browser window will open. Enter the code shown here.\n');
+      const { status } = spawnSync('npx', ['-y', NEWTON_PACKAGE, 'login'], { stdio: 'inherit' });
+      if (status !== 0) {
+        console.log(styleText('yellow', 'The login did not finish. Run newton auth to try again.'));
+        process.exitCode = 1;
+      }
+    } else {
+      console.log(styleText('yellow', UNSUPPORTED_COMPUTER));
+    }
+
+    console.log(styleText('bold', '\nStep 2 of 2: Anthropic API key (optional)'));
+    console.log('It adds AI advice and hints. Get one at https://platform.claude.com');
+    const key = await askHidden('Paste your key, or press Enter to skip: ');
+    if (key) {
+      saveApiKey(key);
+      console.log(styleText('green', 'Key saved on this computer.'));
+    } else {
+      console.log('Skipped. Everything except AI advice works without it.');
+    }
+    console.log(`\nNext: newton status${newtonRunsHere() ? '' : ' --demo'}`);
   });
+
+function askHidden(question: string): Promise<string> {
+  process.stdout.write(question);
+  const silent = new Writable({ write: (_chunk, _encoding, done) => done() });
+  const input = createInterface({
+    input: process.stdin,
+    output: silent,
+    terminal: process.stdin.isTTY,
+  });
+  return new Promise((resolve) => {
+    input.once('SIGINT', () => process.exit(130));
+    input.once('line', (line) => {
+      resolve(line.trim());
+      input.close();
+    });
+    input.once('close', () => {
+      console.log();
+      resolve('');
+    });
+  });
+}
