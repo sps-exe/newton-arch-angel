@@ -104,7 +104,7 @@ function showOrder(): void {
         ),
         make(
           'span',
-          `${task.weight} ÷ ${task.difficulty} ÷ ${Number(task.daysLeft.toFixed(1))} days = ${task.score.toFixed(2)}`
+          `${task.weight} ÷ ${task.difficulty} ÷ ${Number(task.daysLeft.toFixed(1))} days ≈ ${task.score.toFixed(2)}`
         )
       );
       item.append(make('span', String(index + 1), 'place'), details);
