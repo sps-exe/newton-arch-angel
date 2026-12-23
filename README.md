@@ -1,183 +1,102 @@
-# 👼 Newton Arch-Angel
+# Newton Arch-Angel
 
-> **Strategic study autopilot powered by the Model Context Protocol (MCP) + Claude AI**
+A command-line study planner for Newton School students. It reads your assignments from Newton School, ranks them, and tells you which one to start with.
 
-Newton Arch-Angel is a CLI tool for students that connects to your Newton OS platform via MCP, analyses your academic backlog, calculates a "safety net" GPA buffer, and uses Claude to generate a personalised daily study strategy.
+**Try the ranking in your browser: https://sps-exe.github.io/newton-arch-angel/** (sample data you can change, no account needed)
 
----
+![Five apples hanging from a branch, the lowest marked 1, next to a form for editing assignments](docs/page.webp)
 
-## ✨ Features
+*The assignments shown are invented.*
 
-| Feature | Description |
-|---|---|
-| 📊 **GPA Buffer Engine** | Computes current vs. target GPA and flags tasks as critical when below the safety threshold |
-| 🏆 **XP Maximiser** | Prioritises tasks by an ROI score (weightage / difficulty) to maximise grade gains per hour |
-| 🤖 **AI Strategy Advice** | Claude generates a natural-language study plan based on your backlog and scorecard |
-| 🔌 **MCP Integration** | Fetches live data (assignments, lectures, scorecard) via `@modelcontextprotocol/sdk` |
-| 🔐 **Secure Vault** | Stores Newton and Anthropic credentials using OS-level encrypted key storage (`conf`) |
-| ⚡ **Circuit Breaker** | Auto-disables failing services after 5 errors to prevent cascading failures |
-| 📅 **Today View** | Lists only tasks due within the next 24 hours, colour-coded by how many hours remain |
-| 💡 **Contextual Hints** | Provides targeted study hints for a specific assignment with AI guidance |
+## Why
 
----
+A list of pending work shows what is due, but not what to do first. A small task due tonight and a big one due on Friday both want attention. This gives every assignment one score and shows the numbers behind it.
 
-## 🚀 Installation
+## What it does
 
-### From Source (Development)
+- Shows your progress and the three assignments to start with
+- Lists what is due in the next 24 hours
+- Lets you set the weight and difficulty of an assignment, or mark it finished
+- Shows recent lectures from the same subject as an assignment
+- Can ask Claude for short advice or a hint, if you add your own Anthropic API key
+
+Everything except the AI advice works without a key.
+
+## How the ranking works
+
+```
+score = weight ÷ difficulty ÷ days left
+```
+
+The highest score comes first. If two scores are equal, the earlier due date wins.
+
+| Part | Where it comes from |
+| --- | --- |
+| Weight | The percent you set. Newton School does not send it, so 10 is used until you do |
+| Difficulty | The number from 1 to 10 you set. Otherwise half the number of questions, rounded up, between 1 and 10. If the number of questions is unknown, 5 |
+| Days left | Time until the due date, never less than 0.1. No due date counts as 30 days |
+
+Finished and past due assignments are not ranked. When your progress reaches your target (85% unless you change it), assignments worth less than 5% are left out too.
+
+Progress is 70% × the share of assignment questions you completed + 30% × the share of lectures you attended. It is not your GPA.
+
+## Install
+
+Needs [Node.js](https://nodejs.org) 22.13 or newer.
 
 ```bash
 git clone https://github.com/sps-exe/newton-arch-angel.git
 cd newton-arch-angel
 npm install
 npm run build
-npm link          # makes `newton` available globally
+npm link
 ```
 
-### Requirements
-
-- **Node.js** ≥ 18
-- An **Anthropic API key** (for AI advice): https://console.anthropic.com/
-- A **Newton OS token** (for live data)
-
----
-
-## 🛠️ Usage
-
-### 1. Authenticate
+Try it with sample data first:
 
 ```bash
-newton auth
+newton status --demo
 ```
 
-Prompts you for your Newton token and Anthropic API key, then stores them securely via the vault.
+To use your own assignments, you need a Newton School account and a Mac with Apple Silicon, because [Newton School's connector](https://www.npmjs.com/package/@newtonschool/newton-mcp) only runs there. Log in once with `newton auth`.
 
-### 2. Check Your Status
+## Commands
 
-```bash
-newton status
-```
+| Command | What it does |
+| --- | --- |
+| `newton status` | Progress and the top three. Add `--all` for the full list, `--target 90` for another target |
+| `newton today` | Work due in the next 24 hours |
+| `newton hint <id>` | One assignment, its related lectures and an AI hint |
+| `newton set <id> --weight 20 --difficulty 6` | Saves details Newton School does not send |
+| `newton set <id> --done` | Stops ranking a finished assignment. `--no-done` brings it back |
+| `newton auth` | Logs in to Newton School and saves your Anthropic key. `--forget-key` deletes the key |
 
-Shows your current GPA vs. target buffer, lists your top 3 highest-ROI pending tasks, and generates an AI-powered strategy.
+`status`, `today` and `hint` accept `--demo`.
 
-```
-========================================
- 👼 Newton Arch-Angel // Status Report
-========================================
+## Your data
 
-📈 Current GPA: 72%
-🎯 Target Exam Buffer: 85%
-⚠ You are below your safety net buffer. All pending tasks are critical!
+- Assignments come through Newton School's own connector over the [Model Context Protocol](https://modelcontextprotocol.io). It handles the login, and this program never sees your password.
+- With a key set, `status` sends your progress and top three assignments to Anthropic. `hint` sends the assignment's title and subject, and notes from up to three lectures. Without a key, nothing is sent there. Anthropic charges your account for each request.
+- Your key is saved in a settings file in your user folder. The file is only lightly scrambled, so treat it as readable by anyone who can use your computer account. To avoid saving it, set `ANTHROPIC_API_KEY` instead.
 
-🏆 Top ROI Tasks (XP Maximiser Engine):
+## Development
 
-1. [1] Build a Next.js App
-   Due: 3/27/2026 | Weightage: 20% | Est. Difficulty: 8/10
+| Folder | Purpose |
+| --- | --- |
+| `src/core/` | The ranking and the sample data, used by both the commands and the page |
+| `src/cli/` | One file for each command |
+| `src/mcp/` | The connection to Newton School, and the sample server behind `--demo` |
+| `src/web/`, `public/` | The page |
 
-💡 Arch-Angel Strategy:
-Focus on "Build a Next.js App" first — highest grade impact per hour...
-```
+`npm test` builds everything and runs the tests. `npm run build` puts the page in `dist/page`. Tests also run before every deploy.
 
-### 3. Today's Focus
+## Limits
 
-```bash
-newton today
-```
+- Newton School does not say which assignments you have finished, so you mark them yourself.
+- It reads your primary course only, up to 50 assignments, and does not rank contests.
+- The browser page does not save your changes.
+- This is a personal project, not an official Newton School product.
 
-Lists only assignments due within the next 24 hours, colour-coded by urgency.
+## License
 
-### 4. Get a Smart Hint
-
-```bash
-newton hint --task 1
-```
-
-Fetches lectures related to that assignment and asks Claude to generate targeted study hints.
-
----
-
-## 🏗️ Architecture
-
-```
-src/
-├── index.ts                     — CLI entrypoint (Commander.js)
-├── cli/
-│   ├── auth.ts                  — newton auth
-│   ├── status.ts                — newton status
-│   ├── today.ts                 — newton today
-│   └── hint.ts                  — newton hint
-├── core/
-│   ├── TaskPrioritizationEngine.ts  — XP Maximiser + Safety Net logic
-│   ├── circuitBreaker.ts            — Fault-tolerance circuit breaker
-│   └── errors.ts                    — Typed AppError class
-├── mcp/
-│   ├── client.ts                — NewtonMcpClient (StdioClientTransport)
-│   └── mock-server.ts           — Local MCP server for development
-├── llm/
-│   ├── StrategyAdviceEngine.ts  — Claude strategy generation
-│   └── ContextualHintEngine.ts  — Claude hint generation
-├── security/
-│   └── vault.ts                 — Credential vault (conf)
-├── observability/
-│   └── logger.ts                — Winston structured logger
-└── types/
-    └── schemas.ts               — Zod validation schemas
-```
-
-### Data Flow
-
-```
-CLI Command
-    └──▶ NewtonMcpClient
-             └──▶ MCP Mock Server (StdioTransport)
-                      └──▶ Returns JSON: backlog / scorecard / lectures
-    └──▶ TaskPrioritizationEngine.prioritize()
-    └──▶ StrategyAdviceEngine / ContextualHintEngine (Anthropic Claude)
-    └──▶ Console output (chalk)
-```
-
----
-
-## 🧪 Tests
-
-```bash
-npm test
-```
-
-**47 tests across 3 suites — all passing:**
-
-| Suite | Tests |
-|---|---|
-| `schemas.test.ts` | 20 — Zod validation for all data types |
-| `TaskPrioritizationEngine.test.ts` | 16 — Safety net, XP sort, edge cases |
-| `CircuitBreaker.test.ts` | 11 — State transitions, fast-fail, recovery |
-
----
-
-## ⚙️ Configuration
-
-All secrets are stored securely via the vault (`newton auth`). You can also set them as environment variables:
-
-```env
-NEWTON_TOKEN=your_newton_portal_token
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
----
-
-## 📁 Project Conventions
-
-- **Language**: TypeScript (strict mode)
-- **Package Manager**: npm
-- **Testing**: Jest + ts-jest
-- **Linting**: ESLint + Prettier
-- **Logging**: Winston (structured JSON)
-
----
-
-## 📄 License
-
-ISC — see [LICENSE](LICENSE)
-
----
-
-*Built with 🧠 by the Newton Arch-Angel project — your AI-powered study co-pilot.*
+ISC
