@@ -6,6 +6,7 @@ import {
   progressScore,
   rank,
   timeLeft,
+  workThrough,
   type Assignment,
 } from '../src/core/ranking.js';
 
@@ -128,4 +129,34 @@ test('time left is never rounded up to more than there is', () => {
     '47 hours',
     '2 days',
   ]);
+});
+
+test('playing the work through shows what a wrong start costs', () => {
+  const list = [
+    task('big', 100, { weight: 25, difficulty: 6 }),
+    task('small', 9, { weight: 5, difficulty: 2 }),
+    task('open', null, { weight: 10, difficulty: 5 }),
+  ];
+  const { ranked } = rank(list, { progress: null, target: 85, now });
+  assert.deepEqual(
+    ranked.map(({ id }) => id),
+    ['small', 'big', 'open']
+  );
+  const good = workThrough(ranked, now);
+  assert.equal(good.lost, 0);
+  assert.deepEqual(
+    good.steps.map(({ from, until, due }) => [from, until, due]),
+    [
+      [0, 4, 9],
+      [4, 16, 100],
+      [16, 26, null],
+    ]
+  );
+  const bad = workThrough([ranked[1], ranked[0], ranked[2]], now);
+  assert.equal(bad.lost, 5);
+  assert.deepEqual(
+    bad.steps.filter(({ late }) => late).map((step) => step.task.id),
+    ['small']
+  );
+  assert.deepEqual(workThrough([], now), { steps: [], lost: 0 });
 });

@@ -1,10 +1,10 @@
 # Newton Arch-Angel
 
-A command-line study planner for Newton School students. It reads your assignments from Newton School, ranks them, and tells you which one to start with.
+For students with several assignments who don't know which to start. Put them in, and it tells you which one comes first and why. Newton School students can also use it from the command line, where it reads their assignments for them.
 
-**Try the ranking in your browser: https://sps-exe.github.io/newton-arch-angel/** (sample data you can change, no account needed)
+**Try the ranking in your browser: https://sps-exe.github.io/newton-arch-angel/** (no account needed)
 
-![Five apples hanging from a branch, the lowest marked 1, next to a form for editing assignments](docs/page.webp)
+![A branch with numbered apples. The red apple, number 1, has landed on Isaac Newton, who says: Start with Sorting practice](docs/page.webp)
 
 *The assignments shown are invented.*
 
@@ -13,6 +13,14 @@ A command-line study planner for Newton School students. It reads your assignmen
 A list of pending work shows what is due, but not what to do first. A small task due tonight and a big one due on Friday both want attention. This gives every assignment one score and shows the numbers behind it.
 
 ## What it does
+
+On the web page:
+
+- Names the assignment to start with, and drops its apple on Newton when the answer changes
+- Shows the numbers behind the answer, and plays your work through twice: in its order, and with another assignment first, so you see what a wrong start costs
+- Saves what you type in your browser, and lets you undo a removal
+
+On the command line:
 
 - Shows your progress and the three assignments to start with
 - Lists what is due in the next 24 hours
@@ -35,6 +43,12 @@ The highest score comes first. If two scores are equal, the earlier due date win
 | Weight | The percent you set. Newton School does not send it, so 10 is used until you do |
 | Difficulty | The number from 1 to 10 you set. Otherwise half the number of questions, rounded up, between 1 and 10. If the number of questions is unknown, 5 |
 | Days left | Time until the due date, never less than 0.1. No due date counts as 30 days |
+
+The score is a rule of thumb. When there is not enough time for everything, another order can lose less, and the page says so.
+
+The comparison on the page counts 2 hours for each point of difficulty, without breaks.
+
+![Two plans side by side. In Newton's order everything is on time. With Linked list debugging first, Sorting practice is late and 5% is lost](docs/compare.webp)
 
 Finished and past due assignments are not ranked. When your progress reaches your target (85% unless you change it), assignments worth less than 5% are left out too.
 
@@ -86,7 +100,7 @@ To use your own assignments, you need a Newton School account and a Mac with App
 | `src/core/` | The ranking and the sample data, used by both the commands and the page |
 | `src/cli/` | One file for each command |
 | `src/mcp/` | The connection to Newton School, and the sample server behind `--demo` |
-| `src/web/`, `public/` | The page |
+| `src/web/`, `public/` | The page. `build-page.js` joins it into one file, so a browser never mixes old and new files |
 
 `npm test` builds everything and runs the tests. `npm run build` puts the page in `dist/page`. Tests also run before every deploy.
 
@@ -94,9 +108,9 @@ To use your own assignments, you need a Newton School account and a Mac with App
 
 - Newton School does not say which assignments you have finished, so you mark them yourself.
 - It reads your primary course only, up to 50 assignments, and does not rank contests.
-- The browser page does not save your changes.
+- The browser page saves only in the browser you use. It does not connect to Newton School.
 - This is a personal project, not an official Newton School product.
 
 ## License
 
-ISC
+ISC. The font, Nunito, is under the SIL Open Font License.
