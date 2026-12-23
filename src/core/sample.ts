@@ -1,6 +1,4 @@
-import type { Assignment } from './ranking.js';
-
-const HOUR = 3_600_000;
+import { HOUR, type Assignment } from './ranking.js';
 
 // Invented coursework. Due dates are counted from now so the sample never goes stale.
 const items: [string, string, string, number, number, number][] = [
