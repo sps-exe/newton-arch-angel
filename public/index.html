@@ -90,6 +90,37 @@
       </div>
 
       <div class="ground">
+        <section id="reason" class="reason" aria-labelledby="reason-title">
+          <h2 id="reason-title">Why this one first?</h2>
+          <p>
+            Work goes up the list when it counts a lot, is quick to do and is due soon. Newton
+            divides, and the highest score wins.
+          </p>
+          <div id="sums" class="sums"></div>
+
+          <div id="compare">
+            <h2><label for="instead">What if you start with another one?</label></h2>
+            <select id="instead"></select>
+            <p>
+              Both plans do all the work without a break and count 2 hours for each point of
+              difficulty. The line marks when something is due. Late work is counted as lost.
+            </p>
+            <div class="plans">
+              <div class="plan">
+                <h3>Newton's order</h3>
+                <p id="plan-lost" class="lost"></p>
+                <ol id="plan-steps"></ol>
+              </div>
+              <div class="plan">
+                <h3 id="other-title"></h3>
+                <p id="other-lost" class="lost"></p>
+                <ol id="other-steps"></ol>
+              </div>
+            </div>
+            <p id="verdict" class="verdict" aria-live="polite"></p>
+          </div>
+        </section>
+
         <div class="columns">
           <section aria-labelledby="order-title">
             <h2 id="order-title">Your order</h2>
@@ -123,15 +154,6 @@
             </form>
           </section>
         </div>
-
-        <section class="how" aria-labelledby="how-title">
-          <h2 id="how-title">How the order is worked out</h2>
-          <p class="formula">score = weight ÷ difficulty ÷ days left</p>
-          <p>
-            The highest score comes first, so work that counts a lot, is quick to do and is due soon
-            goes to the top. Work past its due date is not ranked.
-          </p>
-        </section>
 
         <section class="how" aria-labelledby="own-title">
           <h2 id="own-title">Use it with your Newton School account</h2>

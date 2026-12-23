@@ -5,6 +5,7 @@ import {
   progressScore,
   rank,
   timeLeft,
+  workThrough,
   type Assignment,
   type RankedAssignment,
 } from '../core/ranking.js';
@@ -184,6 +185,107 @@ function addNew(): void {
   title.closest('fieldset')!.scrollIntoView({ block: 'center' });
 }
 
+/* Why this order */
+
+function hoursText(hours: number): string {
+  const [amount, unit] =
+    hours < 48 ? [Math.max(1, Math.round(hours)), 'hour'] : [Math.round(hours / 24), 'day'];
+  return `${amount} ${unit}${amount === 1 ? '' : 's'}`;
+}
+
+function showSums(): void {
+  const part = (value: string, name: string) => {
+    const element = make('span', '', 'part');
+    element.append(make('b', value), make('span', name));
+    return element;
+  };
+  find('#sums').replaceChildren(
+    ...top.slice(0, 2).map((task) => {
+      const row = make('div', '', 'sum');
+      row.append(
+        make('strong', task.title),
+        part(`${task.weight}%`, 'counts for'),
+        make('span', '÷'),
+        part(String(task.difficulty), 'difficulty'),
+        make('span', '÷'),
+        part(String(Number(task.daysLeft.toFixed(1))), 'days left'),
+        make('span', '≈'),
+        part(task.score.toFixed(2), 'score')
+      );
+      return row;
+    })
+  );
+}
+
+/** Plays the work through twice: in Newton's order, and with the picked assignment first. */
+function showCompare(now: number): void {
+  const select = find<HTMLSelectElement>('#instead');
+  const others = top.slice(1);
+  find('#compare').hidden = !others.length;
+  if (!others.length) return;
+
+  const options = others.map(({ id, title }) => new Option(title, id));
+  const names = (list: HTMLOptionElement[]) => JSON.stringify(list.map((o) => [o.value, o.text]));
+  // Only touched when it changed, so an open list does not close every minute.
+  if (names([...select.options]) !== names(options)) {
+    const heaviest = others.reduce((best, task) => (task.weight > best.weight ? task : best));
+    const picked = others.some(({ id }) => id === select.value) ? select.value : heaviest.id;
+    select.replaceChildren(...options);
+    select.value = picked;
+  }
+
+  const other = others.find(({ id }) => id === select.value)!;
+  const newton = workThrough(top, now);
+  const changedOrder = workThrough([other, ...top.filter((task) => task !== other)], now);
+  const end = newton.steps.at(-1)!.until;
+
+  const show = (name: string, { steps, lost }: typeof newton) => {
+    const lostText = find(`#${name}-lost`);
+    lostText.textContent = lost ? `${lost}% lost` : 'Everything on time';
+    lostText.classList.toggle('late', lost > 0);
+    find(`#${name}-steps`).replaceChildren(
+      ...steps.map(({ task, from, until, due, late }) => {
+        const item = make('li', '', late ? 'late' : '');
+        const track = make('span', '', 'track');
+        const block = make('span', '', 'block');
+        block.style.left = `${(from / end) * 100}%`;
+        block.style.width = `${((until - from) / end) * 100}%`;
+        track.append(block);
+        if (due !== null && due < end) {
+          const mark = make('span', '', 'due-mark');
+          mark.style.left = `${(due / end) * 100}%`;
+          track.append(mark);
+        }
+        const when = task.due ? `due in ${timeLeft(task.due, now)}` : 'no due date';
+        item.append(
+          make('strong', task.title),
+          track,
+          make(
+            'span',
+            late
+              ? `Done after ${hoursText(until)}, but ${when}: ${task.weight}% lost`
+              : `Done after ${hoursText(until)}, ${when}`
+          )
+        );
+        return item;
+      })
+    );
+  };
+  show('plan', newton);
+  show('other', changedOrder);
+  find('#other-title').textContent = `${other.title} first`;
+
+  const difference = Number((changedOrder.lost - newton.lost).toFixed(2));
+  find('#verdict').textContent =
+    difference > 0
+      ? `Starting with ${other.title} costs you ${difference}%.`
+      : difference < 0
+        ? `Here, starting with ${other.title} would save ${-difference}%. The score is a rule of thumb, so trust your own judgement when time is this short.`
+        : newton.lost
+          ? 'Both ways lose the same, because there is not enough time for everything.'
+          : 'Both ways finish on time here, so you are free to choose. The order matters when time gets short.';
+}
+
 /* Showing */
 
 function showOrder(byUser = false): void {
@@ -240,6 +342,10 @@ function showOrder(byUser = false): void {
   find('#left-out').replaceChildren(...notes);
 
   top = ranked;
+  find('#reason').hidden = !first;
+  if (first) find('#reason-title').textContent = `Why ${first.title} comes first`;
+  showSums();
+  showCompare(now);
   drawTree();
   if (byUser && first && isNew) dropApple();
 }
@@ -332,6 +438,7 @@ goal.addEventListener('input', () => {
   changed();
 });
 goal.addEventListener('submit', (event) => event.preventDefault());
+find('#instead').addEventListener('change', () => showCompare(Date.now()));
 onPress(find('#add'), addNew);
 onPress(find('#own'), () => {
   if (mine) {

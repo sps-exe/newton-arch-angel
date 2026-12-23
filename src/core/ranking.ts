@@ -74,6 +74,33 @@ export function rank(
   return result;
 }
 
+export type Step = {
+  task: RankedAssignment;
+  from: number;
+  until: number;
+  due: number | null;
+  late: boolean;
+};
+
+// shortcut: a rough guess of 2 hours per point of difficulty, let people set it if they ask.
+export const HOURS_PER_POINT = 2;
+
+/** Does the work in this order without a break, and says what is late. All times are hours from now. */
+export function workThrough(
+  order: RankedAssignment[],
+  now: number
+): { steps: Step[]; lost: number } {
+  let clock = 0;
+  const steps = order.map((task) => {
+    const from = clock;
+    clock += task.difficulty * HOURS_PER_POINT;
+    const due = task.due === null ? null : (Date.parse(task.due) - now) / HOUR;
+    return { task, from, until: clock, due, late: due !== null && clock > due };
+  });
+  const lost = steps.reduce((sum, { task, late }) => sum + (late ? task.weight : 0), 0);
+  return { steps, lost: Number(lost.toFixed(2)) };
+}
+
 export function dueWithin24Hours(assignments: Assignment[], now: number): Assignment[] {
   return assignments
     .filter(({ due, done }) => {

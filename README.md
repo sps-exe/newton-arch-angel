@@ -17,6 +17,7 @@ A list of pending work shows what is due, but not what to do first. A small task
 On the web page:
 
 - Names the assignment to start with, and drops its apple on Newton when the answer changes
+- Shows the numbers behind the answer, and plays your work through twice: in its order, and with another assignment first, so you see what a wrong start costs
 - Saves what you type in your browser, and lets you undo a removal
 
 On the command line:
@@ -42,6 +43,12 @@ The highest score comes first. If two scores are equal, the earlier due date win
 | Weight | The percent you set. Newton School does not send it, so 10 is used until you do |
 | Difficulty | The number from 1 to 10 you set. Otherwise half the number of questions, rounded up, between 1 and 10. If the number of questions is unknown, 5 |
 | Days left | Time until the due date, never less than 0.1. No due date counts as 30 days |
+
+The score is a rule of thumb. When there is not enough time for everything, another order can lose less, and the page says so.
+
+The comparison on the page counts 2 hours for each point of difficulty, without breaks.
+
+![Two plans side by side. In Newton's order everything is on time. With Linked list debugging first, Sorting practice is late and 5% is lost](docs/compare.webp)
 
 Finished and past due assignments are not ranked. When your progress reaches your target (85% unless you change it), assignments worth less than 5% are left out too.
 
