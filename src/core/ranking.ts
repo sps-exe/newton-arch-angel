@@ -28,7 +28,7 @@ export const DEFAULT_TARGET = 85;
 const SMALL_WEIGHT = 5;
 const DAYS_WHEN_NO_DATE = 30;
 const MIN_DAYS = 0.1;
-const HOUR = 3_600_000;
+export const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));

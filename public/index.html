@@ -8,9 +8,10 @@
       name="description"
       content="Put in your assignments and see which one to start with, and why."
     />
+    <meta name="theme-color" content="#dfead2" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
-    <script type="module" src="web/page.js"></script>
+    <script type="module" src="page.js"></script>
   </head>
   <body>
     <header class="top">
@@ -19,84 +20,156 @@
     </header>
 
     <main>
-      <h1>Which assignment should you start with?</h1>
-      <p class="intro">
-        These assignments are made up. Change them to match yours and the order updates as you type.
-        Nothing you type leaves this page.
-      </p>
-
-      <div class="columns">
-        <section aria-labelledby="order-title">
-          <h2 id="order-title">Your order</h2>
-          <p id="answer" class="answer" aria-live="polite"></p>
-          <figure id="tree-figure">
-            <svg id="tree" viewBox="0 0 600 270" aria-hidden="true"></svg>
-            <figcaption>
-              Lowest apple first. Bigger ones are worth more, and the ones on the left are due
-              sooner.
-            </figcaption>
-          </figure>
-          <ol id="ranked" class="ranked"></ol>
-          <div id="left-out" class="left-out"></div>
-        </section>
-
-        <section aria-labelledby="edit-title">
-          <h2 id="edit-title">Your assignments</h2>
-          <form id="goal" class="goal">
-            <label
-              >Your progress, % <input name="progress" type="number" min="0" max="100" required
-            /></label>
-            <label
-              >Your target, % <input name="target" type="number" min="0" max="100" required
-            /></label>
-          </form>
-          <div id="editor"></div>
-          <div class="buttons">
-            <button id="add" type="button" class="main">Add an assignment</button>
-            <button id="reset" type="button">Bring back the sample</button>
-          </div>
-        </section>
+      <div class="hero">
+        <div id="tree" aria-hidden="true"></div>
+        <h1>Which assignment should you start with?</h1>
+        <svg id="newton" viewBox="0 0 240 300" aria-hidden="true">
+          <!-- coat, legs, book -->
+          <path class="coat" d="M58 292c-10-60 4-112 38-126h48c34 14 48 66 38 126z" />
+          <path class="stocking" d="M40 262c24-22 60-20 84-4l-8 28c-30 8-62 6-76 0z" />
+          <path class="stocking" d="M200 262c-24-22-60-20-84-4l8 28c30 8 62 6 76 0z" />
+          <path class="shoe" d="M44 258c-20 0-34 14-32 32h44c4-12-2-28-12-32z" />
+          <path class="shoe" d="M196 258c20 0 34 14 32 32h-44c-4-12 2-28 12-32z" />
+          <path class="buckle" d="M28 270h14v12H28zM198 270h14v12h-14z" />
+          <g id="head">
+            <path
+              class="hair"
+              d="M120 58c-36 0-52 24-50 50-14 8-16 22-10 32-10 10-8 26 2 32-2 16 12 26 26 20h64c14 6 28-4 26-20 10-6 12-22 2-32 6-10 4-24-10-32 2-26-14-50-50-50z"
+            />
+            <path class="cravat" d="M102 158h36l8 40-26 14-26-14z" />
+            <path class="fold" d="M120 166v40M110 172l-4 24M130 172l4 24" />
+            <path
+              class="skin"
+              d="M88 112c0-24 14-34 32-34s32 10 32 34c0 30-14 52-32 52s-32-22-32-52z"
+            />
+            <path
+              class="hair"
+              d="M86 118c-2-32 14-46 34-46s36 14 34 46c-6-16-16-26-34-30-18 4-28 14-34 30z"
+            />
+            <circle class="eye" cx="107" cy="116" r="7.5" />
+            <circle class="eye" cx="133" cy="116" r="7.5" />
+            <circle class="pupil" cx="108" cy="112.5" r="3.6" />
+            <circle class="pupil" cx="132" cy="112.5" r="3.6" />
+            <path
+              class="line"
+              d="M98 102q8-6 15-2M142 102q-8-6-15-2M120 118l-5 16h8M112 146q8 6 17 0"
+            />
+          </g>
+          <path class="coat" d="M70 196c-16 20-20 44-10 56l44-6-6-16-14-2z" />
+          <path class="coat" d="M170 196c16 20 20 44 10 56l-44-6 6-16 14-2z" />
+          <path class="cover" d="M62 214l58 12 58-12v46l-58 12-58-12z" />
+          <path class="paper" d="M68 210l52 11 52-11v42l-52 11-52-11z" />
+          <path
+            class="fold"
+            d="M120 221v42M78 222l32 7M78 232l32 7M78 242l32 7M162 222l-32 7M162 232l-32 7M162 242l-32 7"
+          />
+          <circle class="skin" cx="66" cy="238" r="10" />
+          <circle class="skin" cx="174" cy="238" r="10" />
+          <g id="fallen">
+            <path class="speed" d="M102 0v14M120 -10v18M138 0v14" />
+            <path
+              class="apple red"
+              transform="translate(120 44) scale(1.75)"
+              d="M0-10c-3-3-12-2-12 8 0 7 5 12 8 12 2 0 2-1 4-1s2 1 4 1c3 0 8-5 8-12 0-10-9-11-12-8z"
+            />
+            <path class="stem" d="M120 28q0-9 6-13" />
+            <text class="number" x="120" y="45" font-size="22">1</text>
+          </g>
+        </svg>
+        <div class="bubble">
+          <p id="answer" aria-live="polite">
+            If this message stays, the page did not load fully. Reload it to try again.
+          </p>
+          <p id="why"></p>
+          <noscript><p>This page needs JavaScript to work out the order.</p></noscript>
+        </div>
+        <div class="next">
+          <button id="own" type="button" class="main">Put in my own assignments</button>
+          <p id="saved">The assignments here are made up.</p>
+        </div>
       </div>
 
-      <section class="how" aria-labelledby="how-title">
-        <h2 id="how-title">How the order is worked out</h2>
-        <p class="formula">score = weight ÷ difficulty ÷ days left</p>
-        <p>
-          The highest score comes first, so work that counts a lot, is quick to do and is due soon
-          goes to the top. Once your progress reaches your target, work worth less than 5% is left
-          out. Work past its due date is not ranked.
-        </p>
-      </section>
+      <div class="ground">
+        <div class="columns">
+          <section aria-labelledby="order-title">
+            <h2 id="order-title">Your order</h2>
+            <p class="key">
+              On the tree, lower apples come sooner and bigger apples count for more.
+            </p>
+            <ol id="ranked" class="ranked"></ol>
+            <div id="left-out" class="left-out"></div>
+          </section>
 
-      <section class="how" aria-labelledby="own-title">
-        <h2 id="own-title">Use it with your Newton School account</h2>
-        <p>
-          The command-line version reads your assignments for you. It needs Node.js 22.13 or newer.
-          Newton School's connector only runs on Macs with Apple Silicon. On other computers, the
-          last line still works with sample data.
-        </p>
-        <pre tabindex="0"><code>git clone https://github.com/sps-exe/newton-arch-angel.git
+          <section aria-labelledby="edit-title">
+            <h2 id="edit-title" tabindex="-1">Your assignments</h2>
+            <div id="editor"></div>
+            <div class="buttons">
+              <button id="add" type="button" class="main">Add an assignment</button>
+              <button id="reset" type="button">Bring back the sample</button>
+            </div>
+            <form id="goal" class="goal">
+              <p>
+                Close to your goal? Once your progress reaches your target, work worth less than 5%
+                is left out.
+              </p>
+              <label
+                >Your progress, %
+                <input name="progress" type="number" min="0" max="100" step="any" />
+              </label>
+              <label
+                >Your target, %
+                <input name="target" type="number" min="0" max="100" step="any" required />
+              </label>
+            </form>
+          </section>
+        </div>
+
+        <section class="how" aria-labelledby="how-title">
+          <h2 id="how-title">How the order is worked out</h2>
+          <p class="formula">score = weight ÷ difficulty ÷ days left</p>
+          <p>
+            The highest score comes first, so work that counts a lot, is quick to do and is due soon
+            goes to the top. Work past its due date is not ranked.
+          </p>
+        </section>
+
+        <section class="how" aria-labelledby="own-title">
+          <h2 id="own-title">Use it with your Newton School account</h2>
+          <p>
+            The command-line version reads your assignments for you. It needs Node.js 22.13 or
+            newer. Newton School's connector only runs on Macs with Apple Silicon. On other
+            computers, the last line still works with sample data.
+          </p>
+          <pre tabindex="0"><code>git clone https://github.com/sps-exe/newton-arch-angel.git
 cd newton-arch-angel
 npm install
 npm start -- status --demo</code></pre>
-        <p>
-          The <a href="https://github.com/sps-exe/newton-arch-angel#readme">README</a> explains how
-          to log in and what each command does.
-        </p>
-      </section>
+          <p>
+            The <a href="https://github.com/sps-exe/newton-arch-angel#readme">README</a> explains
+            how to log in and what each command does.
+          </p>
+        </section>
+      </div>
     </main>
 
-    <noscript>This page needs JavaScript to work out the order.</noscript>
+    <div id="undo-bar" role="status">
+      <span id="undo-text"></span>
+      <button id="undo" type="button" hidden>Undo</button>
+    </div>
 
     <template id="row">
       <fieldset class="row">
         <legend class="hidden"></legend>
         <label class="wide">Assignment <input name="title" type="text" maxlength="80" /></label>
         <label class="due">Due <input name="due" type="datetime-local" /></label>
-        <label>Weight, % <input name="weight" type="number" min="0" max="100" required /></label>
         <label
-          >Difficulty, 1 to 10 <input name="difficulty" type="number" min="1" max="10" required
-        /></label>
+          >Weight, %
+          <input name="weight" type="number" min="0" max="100" step="any" required />
+        </label>
+        <label
+          >Difficulty, 1 to 10
+          <input name="difficulty" type="number" min="1" max="10" step="any" required />
+        </label>
         <label class="done"><input name="done" type="checkbox" /> Finished</label>
         <button name="remove" type="button">Remove</button>
       </fieldset>
