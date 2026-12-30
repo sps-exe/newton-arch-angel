@@ -748,3 +748,14 @@ pre {
     grid-column: 2 / -1;
   }
 }
+
+/* Scroll movement. Plain CSS: it stays still for anyone who has animations switched off, and in browsers without it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html, body { overflow-x: clip; }
+    body::after { content: ''; position: fixed; z-index: 60; pointer-events: none; right: 8px; top: 0; width: 20px; height: 20px; border-radius: 45% 45% 50% 50%; background: #d9352c; box-shadow: inset -4px -4px 0 rgb(0 0 0 / .18), 0 -7px 0 -7px #2f7d32, 0 0 0 2px #fff; animation: scroll-mark linear both; animation-timeline: scroll(root); }
+    .ground section > * { animation: scroll-drop linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+}
+@keyframes scroll-mark { to { top: calc(100vh - 28px); rotate: 1080deg; } }
+@keyframes scroll-drop { 0% { opacity: 0; translate: 0 -130px; } 70% { opacity: 1; translate: 0 0; } 85% { translate: 0 -18px; } 100% { translate: 0 0; } }
