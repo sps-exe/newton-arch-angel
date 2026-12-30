@@ -15,7 +15,8 @@ export function sampleAssignments(now: number): Assignment[] {
     id,
     title,
     subject,
-    due: new Date(now + hours * HOUR).toISOString(),
+    // A few spare minutes, so "9 hours" does not already read as "8 hours" on screen.
+    due: new Date(now + hours * HOUR + 300_000).toISOString(),
     questions,
     url: null,
     weight,

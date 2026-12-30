@@ -426,6 +426,17 @@ p {
   }
 }
 
+/* On the narrowest phones the signs go, so the words under each number stay whole. */
+@media (max-width: 22rem) {
+  .sum {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .sum > :not(.part, strong) {
+    display: none;
+  }
+}
+
 .columns {
   display: grid;
   gap: 2.5rem;
@@ -635,6 +646,10 @@ button:hover {
   color: #fff;
   overflow-wrap: anywhere;
   visibility: hidden;
+}
+
+#undo {
+  flex: none;
 }
 
 #undo-bar.show {

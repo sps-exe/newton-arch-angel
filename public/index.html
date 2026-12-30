@@ -183,7 +183,9 @@ npm start -- status --demo</code></pre>
       <fieldset class="row">
         <legend class="hidden"></legend>
         <label class="wide">Assignment <input name="title" type="text" maxlength="80" /></label>
-        <label class="due">Due <input name="due" type="datetime-local" /></label>
+        <label class="due"
+          >Due <input name="due" type="datetime-local" max="9999-12-31T23:59"
+        /></label>
         <label
           >Weight, %
           <input name="weight" type="number" min="0" max="100" step="any" required />

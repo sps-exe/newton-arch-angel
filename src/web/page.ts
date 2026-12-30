@@ -172,7 +172,7 @@ function addNew(): void {
     id: crypto.randomUUID?.() ?? String(Date.now()),
     title: `Assignment ${assignments.length + 1}`,
     subject: '',
-    due: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+    due: new Date(Date.now() + 3 * 86_400_000 + 300_000).toISOString(), // reads as "3 days"
     questions: null,
     url: null,
     weight: 10,
@@ -241,7 +241,11 @@ function showCompare(now: number): void {
 
   const show = (name: string, { steps, lost }: typeof newton) => {
     const lostText = find(`#${name}-lost`);
-    lostText.textContent = lost ? `${lost}% lost` : 'Everything on time';
+    lostText.textContent = lost
+      ? `${lost}% lost`
+      : steps.some((step) => step.late)
+        ? 'Late, but it costs nothing'
+        : 'Everything on time';
     lostText.classList.toggle('late', lost > 0);
     find(`#${name}-steps`).replaceChildren(
       ...steps.map(({ task, from, until, due, late }) => {
@@ -263,7 +267,7 @@ function showCompare(now: number): void {
           make(
             'span',
             late
-              ? `Done after ${hoursText(until)}, but ${when}: ${task.weight}% lost`
+              ? `Done after ${hoursText(until)}, but ${when}${task.weight ? `: ${task.weight}% lost` : ''}`
               : `Done after ${hoursText(until)}, ${when}`
           )
         );
@@ -283,7 +287,9 @@ function showCompare(now: number): void {
         ? `Here, starting with ${other.title} would save ${-difference}%. The score is a rule of thumb, so trust your own judgement when time is this short.`
         : newton.lost
           ? 'Both ways lose the same, because there is not enough time for everything.'
-          : 'Both ways finish on time here, so you are free to choose. The order matters when time gets short.';
+          : newton.steps.some((step) => step.late)
+            ? 'Both ways cost nothing, because these assignments are worth 0%.'
+            : 'Both ways finish on time here, so you are free to choose. The order matters when time gets short.';
 }
 
 /* Showing */
@@ -432,6 +438,17 @@ function dropApple(): void {
 }
 
 /* Start */
+
+// Another tab saved: show what it wrote, so this one does not overwrite it with old work.
+addEventListener('storage', (event) => {
+  if (event.key !== STORAGE_KEY) return;
+  const saved = readState(event.newValue);
+  mine = saved !== null;
+  load(saved ?? sample());
+  hideUndo();
+  save();
+  showOrder();
+});
 
 goal.addEventListener('input', () => {
   showProblems(goal);
